@@ -1,105 +1,102 @@
-#include <iostream>
-#include <memory>
+#include "U3PROJ.hpp"
+
 using namespace std;
-
-class Entity
-{
-    protected:
-        int hp;
-        int attack;
-        int defence;
-        string name;
-};
-
-class Player: public Entity
-{
-    public:
-        int hp;
-        int attack;
-        int defence;
-        string element;
-};
-
-class Enemy: public Entity
-{
-    protected:
-        int hp = 5;
-        int attack = 3;
-        int defence = 1;
-};
-
-class Alhadi: public Player
-{
-    public:
-        Alhadi()
-        {
-            hp = 23;
-            attack = 4;
-            defence = 3;
-            string name;
-        }
-};
-
-class Ashaw: public Player
-{
-    public:
-        Ashaw()
-        {
-            hp = 14;
-            attack = 10;
-            defence = 6;
-            string name;
-        }
-};
-
-class Quinn: public Player
-{
-    public:
-        Quinn()
-        {
-            hp = 10;
-            attack = 17;
-            defence = 3;
-            string name;
-        }
-};
 
 int main()
 {
     string classSelect;
     string name;
 
-    cout << "Welcome player! What is your name?" << endl;
-    cin >> name;
+    //set random number gen
+    random_device rd;
+    mt19937 gen(rd());
 
-    while(!player)
+    //set character values
+    vector<Player> players =
     {
-        cout << "\nBattle is soon, please select what class you would like to play!\nAlhadi-Ashaw-Quinn" << endl;
-        cin >> classSelect;
+        Player("Alhadi", Element::Sound, 23, 6, 3, 1),
+        Player("Ashaw", Element::Light, 14, 9, 6, 2),
+        Player("Quinn", Element::Hunger, 10, 11, 3, 3)
+    };
 
-        unique_ptr<Player> player;
+    //set enemy values
+    vector<Enemy> enemies =
+    {
+        Enemy("Bearerron", Element::Beast, 15, 3, 2, 1),
+        Enemy("Sneadust", Element::Shade, 13, 4, 1, 1),
+        Enemy("Thungerlin", Element::Munch, 11, 2, 1, 4)
+    };
 
-        if(classSelect == "Alhadi")
+    //horde list & randomly generate enemies
+    vector<Enemy> horde;
+    uniform_int_distribution<int>enemyRoll(0, static_cast<int>(enemies.size()) - 1);
+
+    for(int i = 0; i < 6; i++)
+    {
+        int randomIndex = enemyRoll(gen);
+        Enemy generatedEnemy = enemies[randomIndex];
+        generatedEnemy.setName("#" + to_string(i + 1) + " " + generatedEnemy.getName());
+        horde.push_back(generatedEnemy);
+    }
+
+    Player* player = nullptr;
+
+    cout << "Welcome player! What is your name?" << endl;
+    getline(cin, name);
+
+    while(player == nullptr)
+    {
+        cout << "\nBattle is soon, please select a class:";
+        for(const Player& character : players)
         {
-            player = make_unique<Alhadi>();
-        } 
-        else if(classSelect == "Ashaw")
-        {
-            player = make_unique<Ashaw>();
+            //show player stats
+            cout << "\n" << character.getName();
+            cout << "\nHealth: " << character.getHp();
+            cout << "\nAttack: " << character.getAttack();
+            cout << "\nDefence: " << character.getDefence();
+            cout << "\nSpeed: " << character.getSpeed();
+            cout << "\nElement: " << elementName(character.getElement()) << "\n";
         }
-        else if(classSelect == "Quinn")
+        cout << endl;
+
+        if(!(cin >> classSelect))
         {
-            player = make_unique<Quinn>();
+            return 0;
         }
-        else
+
+        for(Player& character : players)
         {
-            cout << "Huh? try again\n";
+            if(classSelect == character.getName())
+            {
+                player = &character;
+                break;
+            }
+        }
+
+        if(player == nullptr)
+        {
+            cout << "Huh? Try again.\n";
         }
     }
 
-    cout << "Your...\nHealth: " << player->hp;
-    cout << "\nAttack: " << player->attack;
-    cout << "\nDefence: " << player->defence;
-    cout << "\nMagic: "<< player->element;
+    cout << "\033[2J\033[1;1H";
 
+    cout << "\nThe horde attacks, fend them off alongside party members: ";
+
+    for(const Player& character : players)
+    {
+        if(&character != player)
+        {
+            cout << character.getName() << " ";
+        }
+    }
+
+    cout << "\nBehold your enemies!\n";
+
+    for(const Enemy& enemy : horde)
+    {
+        cout << enemy.getName() << " (HP: " << enemy.getHp() << ")\n";
+    }
+
+    battle(players, horde, gen, name);
 }

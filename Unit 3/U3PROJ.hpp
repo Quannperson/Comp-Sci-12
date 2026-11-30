@@ -7,6 +7,7 @@
 
 using namespace std;
 
+//enum class to hold set of named constants
 enum class Element
 {
     Sound,

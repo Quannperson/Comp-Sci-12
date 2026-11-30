@@ -79,6 +79,9 @@ int main()
         }
     }
 
+    //assign input name to player
+    player->setName(name);
+
     cout << "\033[2J\033[1;1H";
 
     cout << "\nThe horde attacks, fend them off alongside party members: ";

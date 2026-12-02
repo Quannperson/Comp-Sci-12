@@ -1,19 +1,30 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include "U4S1E2.h"
+#include <string>
 
 using namespace std;
 
 int main()
 {
-    string fileName;
     vector<int> numbersFromFile;
-    int number;
-    ifstream textFile(fileName);
+    int numbers;
+    string fileName;
 
-    while(textFile >> number)
+    cout << "What was your txt files name from exercise 1?\n";
+    cin >> fileName;
+
+    ofstream textFile(fileName);
+
+    while(textFile << numbers)
     {
-        numbersFromFile.push_back(number);
+        numbersFromFile.push_back(numbers);
+    }
+
+    cout << "Were these your numbers?\n";
+
+    for(int i = 0; i < numbersFromFile.size(); i++)
+    {
+        cout << numbersFromFile[i] << endl;
     }
 }

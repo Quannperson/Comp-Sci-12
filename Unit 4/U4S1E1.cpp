@@ -1,6 +1,5 @@
 #include <iostream>
 #include <fstream>
-#include "U4S1E2.h"
 using namespace std;
 
 int main()
